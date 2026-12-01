@@ -19,6 +19,19 @@ function getEmailConfirmationRedirect() {
   return `${STUDIODESK_PRODUCTION_URL}/email-confirmed`;
 }
 
+function getFriendlyAuthError(error: unknown, fallback: string): string {
+  const message = error instanceof Error ? error.message : "";
+  const isNetworkFailure =
+    error instanceof TypeError ||
+    /failed to fetch|networkerror|load failed|fetch failed|network request failed|timed out/i.test(message);
+
+  if (isNetworkFailure) {
+    return "StudioDesk couldn't reach its sign-in service. Check the internet connection and try again. If the problem continues, try another network or ask the network administrator to allow access to Supabase.";
+  }
+
+  return message || fallback;
+}
+
 function getRateLimitSeconds(error: unknown): number | null {
   if (!error || typeof error !== "object" || !("message" in error)) return null;
   const message = String((error as { message?: unknown }).message ?? "");
@@ -90,7 +103,7 @@ export default function Login() {
         setResendCooldown(retrySeconds);
         setMessage("StudioDesk is protecting your inbox from repeated requests. You can request another confirmation email when the timer finishes.");
       } else {
-        setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
+        setMessage(getFriendlyAuthError(error, "Something went wrong. Please try again."));
       }
     } finally { setBusy(false); }
   }
@@ -117,7 +130,7 @@ export default function Login() {
       setResendCooldown(SIGNUP_EMAIL_COOLDOWN_SECONDS);
       setMessage("A fresh confirmation email has been sent. Check your inbox and spam folder.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Could not resend the confirmation email.");
+      setMessage(getFriendlyAuthError(error, "Could not resend the confirmation email."));
     } finally { setBusy(false); }
   }
 
@@ -132,7 +145,7 @@ export default function Login() {
       });
       if (error) throw error;
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Google sign-in could not be started.");
+      setMessage(getFriendlyAuthError(error, "Google sign-in could not be started."));
       setBusy(false);
     }
   }
@@ -148,7 +161,7 @@ export default function Login() {
       setResetSent(true);
       setMessage("If an account exists for this address, a password reset email is on its way.");
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Could not send the reset email.");
+      setMessage(getFriendlyAuthError(error, "Could not send the reset email."));
     } finally { setBusy(false); }
   }
 
