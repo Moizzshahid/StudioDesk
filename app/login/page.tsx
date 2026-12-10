@@ -189,68 +189,95 @@ export default function Login() {
   }
 
   return (
-    <main className="auth auth-premium">
-      <section className="auth-story">
-        <div className="auth-brand"><StudioMark className="auth-brand-mark" /><span>StudioDesk</span><small>CREATIVE OPERATIONS</small></div>
-        <div className="auth-story-content">
-          <div className="auth-eyebrow"><span/> A MORE CONSIDERED WAY TO WORK</div>
-          <h1>Make space for<br/><em>the work</em> that<br/>moves you forward.</h1>
-          <p>Projects, people, documents and the thinking behind every decision. All connected, all in one calm workspace.</p>
-          <div className="auth-feature-stack">
-            <div className="auth-feature"><span><Layers3 size={17}/></span><div><b>Everything in context</b><small>Projects, notes and deliverables stay connected.</small></div></div>
-            <div className="auth-feature"><span><ShieldCheck size={17}/></span><div><b>Your studio stays yours</b><small>Private workspace data, with access controls.</small></div></div>
+    <main className="auth auth-premium auth-v2">
+      <section className="auth-v2-story">
+        <header className="auth-v2-brand">
+          <StudioMark className="auth-brand-mark" />
+          <span>StudioDesk</span>
+          <small>CREATIVE OPERATIONS</small>
+        </header>
+
+        <div className="auth-v2-copy">
+          <div className="auth-v2-eyebrow"><span className="auth-v2-pulse"/> A workspace that thinks with you</div>
+          <h1>Make room for<br/><em>meaningful</em><br/>work.</h1>
+          <p className="auth-v2-intro">The best work happens when everything has its place — your projects, your people, and the little details worth remembering.</p>
+
+          <div className="auth-v2-points">
+            <div className="auth-v2-point"><span><Layers3 size={16}/></span><div><b>Everything in its place</b><small>Projects, notes and deliverables, connected.</small></div></div>
+            <div className="auth-v2-point"><span><ShieldCheck size={16}/></span><div><b>Your work stays yours</b><small>A private space, made for your studio.</small></div></div>
           </div>
         </div>
-        <div className="auth-story-footer"><span>BUILT FOR INDEPENDENT STUDIOS</span><span>01 — 03</span></div>
-        <div className="auth-orb auth-orb-one"/><div className="auth-orb auth-orb-two"/>
+
+        <div className="auth-v2-floating auth-v2-floating-top" aria-hidden="true">
+          <span className="auth-v2-float-icon"><Layers3 size={14}/></span>
+          <span><small>STUDIO MEMORY</small><b>The details that matter.</b></span>
+          <span className="auth-v2-float-dot"/>
+        </div>
+        <div className="auth-v2-floating auth-v2-floating-bottom" aria-hidden="true">
+          <span className="auth-v2-mini-check"><ShieldCheck size={14}/></span>
+          <span><small>YOUR WORKSPACE</small><b>Quietly in sync.</b></span>
+        </div>
+        <footer className="auth-v2-story-footer">
+          <span>THOUGHTFULLY BUILT FOR INDEPENDENT STUDIOS</span>
+          <span>01 <i/> 03</span>
+        </footer>
+        <div className="auth-v2-orbit auth-v2-orbit-a"/>
+        <div className="auth-v2-orbit auth-v2-orbit-b"/>
+        <div className="auth-v2-grain"/>
       </section>
-      <section className="auth-panel">
-        <div className="auth-mobile-brand"><StudioMark className="auth-brand-mark" /> StudioDesk</div>
-        <div className="auth-box">
-          <div className="auth-symbol"><Layers3 size={20}/></div>
-          <div className="auth-kicker">{pendingConfirmation ? "ONE LAST STEP" : mode === "login" ? "WELCOME BACK" : "YOUR NEXT CHAPTER"}</div>
-          <h2>{pendingConfirmation ? "Check your inbox." : mode === "login" ? "Good to have you back." : "Create your studio space."}</h2>
-          <p className="auth-subtitle">{pendingConfirmation ? `We sent a confirmation link to ${confirmationEmail}. Open it to verify your email and finish setting up your StudioDesk account.` : mode === "login" ? "Sign in to pick up where your best work happens." : "A thoughtful home for the work you do."}</p>
+
+      <section className="auth-v2-panel">
+        <div className="auth-v2-panel-top">
+          <span><span className="auth-v2-status-dot"/> WORKSPACE ACCESS</span>
+          <span className="auth-v2-secure"><ShieldCheck size={13}/> SECURE SIGN IN</span>
+        </div>
+        <div className="auth-v2-form-wrap">
+          <div className="auth-v2-form-heading">
+            <div className="auth-v2-symbol"><StudioMark/></div>
+            <div className="auth-v2-kicker">{pendingConfirmation ? "EMAIL CONFIRMATION" : mode === "login" ? "WELCOME BACK" : "A GOOD PLACE TO BEGIN"}</div>
+            <h2>{pendingConfirmation ? "You're almost in." : mode === "login" ? "Good to have you back." : "Let's make it official."}</h2>
+            <p className="auth-subtitle">{pendingConfirmation ? `We sent a confirmation link to ${confirmationEmail}. Open it to verify your email and finish setting up your StudioDesk account.` : mode === "login" ? "Pick up where you left off. Your workspace is right where you left it." : "Create your account and give your best work a place to grow."}</p>
+          </div>
+
           {pendingConfirmation ? (
-            <div className="auth-premium-form">
-              <div className="auth-message" role="status" aria-live="polite">
-                {message || "Your workspace registration has been received. Confirm your email address to continue."}
+            <div className="auth-premium-form auth-v2-fields">
+              <div className="auth-v2-confirm-card">
+                <span className="auth-v2-confirm-icon"><Mail size={18}/></span>
+                <div><b>Check your inbox</b><small>{message || "Your registration is ready. Confirm your email address to continue."}</small></div>
               </div>
-              <button className="auth-submit" type="button" onClick={() => void resendConfirmation()} disabled={busy || resendCooldown > 0}>
+              <button className="auth-submit auth-v2-primary" type="button" onClick={() => void resendConfirmation()} disabled={busy || resendCooldown > 0}>
                 {busy ? "Sending…" : resendCooldown > 0 ? `Resend email in ${resendCooldown}s` : "Resend confirmation email"}
                 <ArrowRight size={16}/>
               </button>
-              <div className="auth-switch">
-                <span>Using a different email?</span>
-                <button type="button" onClick={() => { setPendingConfirmation(false); setMode("signup"); setMessage(""); setResendCooldown(0); }}>
-                  Change details <ArrowUpRight size={13}/>
-                </button>
-              </div>
+              <div className="auth-v2-mode-foot"><span>Using a different email?</span><button type="button" onClick={() => { setPendingConfirmation(false); setMode("signup"); setMessage(""); setResendCooldown(0); }}>Change details <ArrowUpRight size={13}/></button></div>
             </div>
           ) : (
             <>
-              <form onSubmit={submit} className="auth-premium-form">
-                {mode === "signup" && <label>Your name<div className="auth-input"><input required maxLength={120} autoComplete="name" value={name} onChange={e=>setName(e.target.value)} placeholder="Your name"/></div></label>}
+              <div className="auth-v2-mode-switch" role="group" aria-label="Choose account action">
+                <button type="button" className={mode === "login" ? "active" : ""} onClick={() => {setMessage("");setEmailLimitReached(false);setMode("login");}}>Sign in</button>
+                <button type="button" className={mode === "signup" ? "active" : ""} onClick={() => {setMessage("");setEmailLimitReached(false);setMode("signup");}}>Create account</button>
+              </div>
+              <form onSubmit={submit} className="auth-premium-form auth-v2-fields">
+                {mode === "signup" && <label>Your name<div className="auth-input"><input required maxLength={120} autoComplete="name" value={name} onChange={e=>setName(e.target.value)} placeholder="How should we address you?"/></div></label>}
                 <label>Email address<div className="auth-input"><Mail size={16}/><input type="email" required maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@studio.com"/></div></label>
                 <label>Password<div className="auth-input"><LockKeyhole size={16}/><input type={showPassword?"text":"password"} minLength={6} required autoComplete={mode==="login"?"current-password":"new-password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/><button type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?"Hide password":"Show password"}>{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button></div></label>
-                {mode==="login"&&<div className="auth-forgot"><button type="button" onClick={()=>void sendReset()} disabled={busy||resetSent}>{resetSent?"Reset email requested":"Forgot password?"}</button></div>}
-                <button className="auth-submit" disabled={busy}>{busy?"Please wait…":mode==="login"?"Sign in to your workspace":"Create workspace"}<ArrowRight size={16}/></button>
+                {mode==="login"&&<div className="auth-v2-forgot"><span>Having trouble getting in?</span><button type="button" onClick={()=>void sendReset()} disabled={busy||resetSent}>{resetSent?"Email requested":"Reset password"}</button></div>}
+                <button className="auth-submit auth-v2-primary" disabled={busy}>{busy ? <><span className="auth-v2-spinner"/> Just a moment…</> : mode==="login" ? "Continue to your workspace" : "Create your workspace"}<ArrowRight size={16}/></button>
               </form>
-              <div className="auth-or-divider"><span>OR CONTINUE WITH</span></div>
-              <button className="auth-google" type="button" onClick={() => void signInWithGoogle()} disabled={busy}>
-                <Chrome size={16}/><span>Continue with Google</span><ArrowUpRight size={14}/>
+
+              <div className="auth-v2-divider"><span/> <small>OR CONTINUE WITH</small> <span/></div>
+              <button className="auth-google auth-v2-google" type="button" onClick={() => void signInWithGoogle()} disabled={busy}>
+                <Chrome size={17}/><span>Continue with Google</span><ArrowUpRight size={14}/>
               </button>
               {message&&<div className="auth-message" role="status" aria-live="polite">{message}</div>}
-              {emailLimitReached&&<button className="auth-google" type="button" onClick={() => void signInWithGoogle()} disabled={busy}>
-                <Chrome size={16}/><span>Continue with Google instead</span><ArrowUpRight size={14}/>
-              </button>}
-              <div className="auth-switch"><span>{mode==="login"?"New to StudioDesk?":"Already have a workspace?"}</span><button type="button" onClick={()=>{setMessage("");setEmailLimitReached(false);setMode(mode==="login"?"signup":"login")}}>{mode==="login"?"Create an account":"Sign in"} <ArrowUpRight size={13}/></button></div>
+              {emailLimitReached&&<button className="auth-google auth-v2-google auth-v2-google-fallback" type="button" onClick={() => void signInWithGoogle()} disabled={busy}><Chrome size={17}/><span>Continue with Google instead</span><ArrowUpRight size={14}/></button>}
+              <div className="auth-v2-terms"><ShieldCheck size={13}/> Your workspace is private. Your work stays yours.</div>
             </>
           )}
-          <div className="auth-privacy"><ShieldCheck size={13}/> Your workspace is private and securely connected.</div>
         </div>
-        <div className="auth-panel-footer">STUDIODESK <span>·</span> A CLEARER WAY TO CREATE</div>
+        <footer className="auth-v2-panel-footer"><span>STUDIODESK</span><i/> A CLEARER WAY TO CREATE</footer>
       </section>
     </main>
   );
+}
 }
