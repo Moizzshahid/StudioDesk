@@ -433,3 +433,32 @@ body{font-family:"DM Sans",sans-serif;letter-spacing:-.01em}
 .auth-google:hover{border-color:#aebcaf;background:#fff}
 .auth-google span{flex:1}
 .auth-google:disabled{opacity:.6;cursor:wait}
+
+
+/* Authentication refinement — calmer hierarchy and clearer interaction states. */
+.auth-premium .auth-story{position:relative;isolation:isolate}
+.auth-premium .auth-story-content{position:relative;z-index:1}
+.auth-premium .auth-eyebrow{letter-spacing:1.55px}
+.auth-premium .auth-story-content>p{max-width:410px;line-height:1.85}
+.auth-premium .auth-feature{transition:transform .2s ease}
+.auth-premium .auth-feature:hover{transform:translateX(3px)}
+.auth-premium .auth-panel{background:#f8f7f2}
+.auth-premium .auth-box{width:min(100%,410px)}
+.auth-premium .auth-symbol{box-shadow:0 2px 8px rgba(38,58,50,.06)}
+.auth-premium .auth-subtitle{line-height:1.75}
+.auth-premium .auth-input{transition:border-color .18s ease,box-shadow .18s ease}
+.auth-premium .auth-input:focus-within{border-color:#91a494;box-shadow:0 0 0 3px rgba(218,230,219,.65)}
+.auth-premium .auth-input input::placeholder{color:#a5a79e}
+.auth-premium .auth-submit,.auth-premium .auth-google{min-height:47px}
+.auth-premium .auth-submit:focus-visible,.auth-premium .auth-google:focus-visible,.auth-premium .auth-switch button:focus-visible,.auth-premium .auth-forgot button:focus-visible{outline:3px solid #c9d8ca;outline-offset:2px}
+.auth-premium .auth-message{overflow-wrap:anywhere}
+.auth-premium .auth-privacy{line-height:1.6}
+@media(max-width:900px) and (min-width:721px){
+  .auth-premium{grid-template-columns:minmax(0,.85fr) minmax(390px,1.15fr)}
+  .auth-premium .auth-story{padding-left:clamp(24px,4vw,48px);padding-right:clamp(24px,4vw,48px)}
+  .auth-premium .auth-story-content h1{font-size:clamp(38px,4.6vw,48px)}
+}
+@media(max-width:720px){
+  .auth-premium .auth-panel{background:#f8f7f2}
+  .auth-premium .auth-box{width:min(100%,420px)}
+}
