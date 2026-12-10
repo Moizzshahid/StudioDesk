@@ -7,6 +7,7 @@ import { supabase } from "@/lib/supabase";
 
 export default function EmailConfirmedPage() {
   const [status, setStatus] = useState<"checking" | "success" | "error">("checking");
+  const [hasSession, setHasSession] = useState(false);
   const [detail, setDetail] = useState("");
 
   useEffect(() => {
@@ -25,9 +26,9 @@ export default function EmailConfirmedPage() {
         return;
       }
 
-      // The Supabase browser client detects and stores the session from the
-      // confirmation URL fragment. Reading the session lets that processing finish.
-      const { error } = await supabase.auth.getSession();
+      // Supabase JS consumes the confirmation session from the URL fragment
+      // and persists it so the original StudioDesk tab can react to SIGNED_IN.
+      const { data, error } = await supabase.auth.getSession();
       if (!active) return;
 
       if (error) {
@@ -36,6 +37,7 @@ export default function EmailConfirmedPage() {
         return;
       }
 
+      setHasSession(Boolean(data.session));
       window.history.replaceState({}, document.title, window.location.pathname);
       setStatus("success");
     }
@@ -54,17 +56,17 @@ export default function EmailConfirmedPage() {
             {isError ? <MailWarning size={20}/> : <CheckCircle2 size={20}/>}
           </div>
           <div className="auth-kicker">STUDIODESK ACCOUNT</div>
-          <h2>{status === "checking" ? "Confirming your email…" : isError ? "This link needs attention." : "All set. You're confirmed."}</h2>
+          <h2>{status === "checking" ? "Confirming your email…" : isError ? "This link needs attention." : "Your email is confirmed."}</h2>
           <p className="auth-subtitle">
             {status === "checking"
               ? "We're finishing your email confirmation. This should only take a moment."
               : isError
                 ? detail
-                : "Your email address has been confirmed. You can now return to StudioDesk and sign in to your workspace."}
+                : "Your StudioDesk account is ready. Return to the StudioDesk tab where you signed up — it will open your workspace automatically. You can also continue from this tab."}
           </p>
           {status !== "checking" && (
-            <Link className="auth-submit" href="/login">
-              {isError ? "Return to sign in" : "Continue to StudioDesk"}
+            <Link className="auth-submit" href={isError || !hasSession ? "/login" : "/dashboard"}>
+              {isError ? "Return to sign in" : hasSession ? "Open my workspace" : "Continue to sign in"}
               <ArrowRight size={16}/>
             </Link>
           )}
