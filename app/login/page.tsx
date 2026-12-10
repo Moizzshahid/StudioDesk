@@ -118,15 +118,15 @@ export default function Login() {
         setEmailLimitReached(true);
         setMessage("StudioDesk has reached its hourly email confirmation limit. We couldn't send your verification email. You can continue securely with Google, or try email signup again later.");
       } else {
-      const retrySeconds = getRateLimitSeconds(error);
-      if (mode === "signup" && retrySeconds !== null) {
-        setConfirmationEmail(email.trim());
-        setPendingConfirmation(true);
-        setResendCooldown(retrySeconds);
-        setMessage("StudioDesk is protecting your inbox from repeated requests. You can request another confirmation email when the timer finishes.");
-      } else {
-        setMessage(getFriendlyAuthError(error, "Something went wrong. Please try again."));
-      }
+        const retrySeconds = getRateLimitSeconds(error);
+        if (mode === "signup" && retrySeconds !== null) {
+          setConfirmationEmail(email.trim());
+          setPendingConfirmation(true);
+          setResendCooldown(retrySeconds);
+          setMessage("StudioDesk is protecting your inbox from repeated requests. You can request another confirmation email when the timer finishes.");
+        } else {
+          setMessage(getFriendlyAuthError(error, "Something went wrong. Please try again."));
+        }
       }
     } finally { setBusy(false); }
   }
