@@ -11,7 +11,7 @@ import StudioMark from "@/components/StudioMark";
 
 const SIGNUP_EMAIL_COOLDOWN_SECONDS = 60;
 
-const STUDIODESK_PRODUCTION_URL = "https://studiodesk-azonix.vercel.app";
+const STUDIODESK_PRODUCTION_URL = "https://studiodesk-delta.vercel.app";
 
 function getEmailConfirmationRedirect() {
   // Always complete signup on the public StudioDesk site, even when signup
@@ -30,6 +30,13 @@ function getFriendlyAuthError(error: unknown, fallback: string): string {
   }
 
   return message || fallback;
+}
+
+function isEmailSendLimitError(error: unknown): boolean {
+  if (!error || typeof error !== "object") return false;
+  const code = "code" in error ? String((error as { code?: unknown }).code ?? "") : "";
+  const message = "message" in error ? String((error as { message?: unknown }).message ?? "") : "";
+  return code === "over_email_send_rate_limit" || /email rate limit exceeded/i.test(message);
 }
 
 function getRateLimitSeconds(error: unknown): number | null {
@@ -57,6 +64,16 @@ export default function Login() {
   const [pendingConfirmation, setPendingConfirmation] = useState(false);
   const [confirmationEmail, setConfirmationEmail] = useState("");
   const [resendCooldown, setResendCooldown] = useState(0);
+  const [emailLimitReached, setEmailLimitReached] = useState(false);
+
+  // Supabase stores browser sessions across tabs. When the confirmation link
+  // is completed in the email tab, this tab receives SIGNED_IN and opens the workspace.
+  useEffect(() => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session) router.replace("/dashboard");
+    });
+    return () => subscription.unsubscribe();
+  }, [router]);
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -70,6 +87,7 @@ export default function Login() {
     event.preventDefault();
     setBusy(true);
     setMessage("");
+    setEmailLimitReached(false);
     try {
       if (!supabaseConfigured) throw new Error("Connect Supabase first. See README.md.");
       if (mode === "signup") {
@@ -96,6 +114,10 @@ export default function Login() {
         router.replace("/dashboard");
       }
     } catch (error) {
+      if (mode === "signup" && isEmailSendLimitError(error)) {
+        setEmailLimitReached(true);
+        setMessage("StudioDesk has reached its hourly email confirmation limit. We couldn't send your verification email. You can continue securely with Google, or try email signup again later.");
+      } else {
       const retrySeconds = getRateLimitSeconds(error);
       if (mode === "signup" && retrySeconds !== null) {
         setConfirmationEmail(email.trim());
@@ -104,6 +126,7 @@ export default function Login() {
         setMessage("StudioDesk is protecting your inbox from repeated requests. You can request another confirmation email when the timer finishes.");
       } else {
         setMessage(getFriendlyAuthError(error, "Something went wrong. Please try again."));
+      }
       }
     } finally { setBusy(false); }
   }
@@ -218,7 +241,10 @@ export default function Login() {
                 <Chrome size={16}/><span>Continue with Google</span><ArrowUpRight size={14}/>
               </button>
               {message&&<div className="auth-message" role="status" aria-live="polite">{message}</div>}
-              <div className="auth-switch"><span>{mode==="login"?"New to StudioDesk?":"Already have a workspace?"}</span><button type="button" onClick={()=>{setMessage("");setMode(mode==="login"?"signup":"login")}}>{mode==="login"?"Create an account":"Sign in"} <ArrowUpRight size={13}/></button></div>
+              {emailLimitReached&&<button className="auth-google" type="button" onClick={() => void signInWithGoogle()} disabled={busy}>
+                <Chrome size={16}/><span>Continue with Google instead</span><ArrowUpRight size={14}/>
+              </button>}
+              <div className="auth-switch"><span>{mode==="login"?"New to StudioDesk?":"Already have a workspace?"}</span><button type="button" onClick={()=>{setMessage("");setEmailLimitReached(false);setMode(mode==="login"?"signup":"login")}}>{mode==="login"?"Create an account":"Sign in"} <ArrowUpRight size={13}/></button></div>
             </>
           )}
           <div className="auth-privacy"><ShieldCheck size={13}/> Your workspace is private and securely connected.</div>
