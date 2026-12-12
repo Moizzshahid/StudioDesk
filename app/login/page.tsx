@@ -11,12 +11,11 @@ import StudioMark from "@/components/StudioMark";
 
 const SIGNUP_EMAIL_COOLDOWN_SECONDS = 60;
 
-const STUDIODESK_PRODUCTION_URL = "https://studiodesk-azonix.vercel.app";
-
 function getEmailConfirmationRedirect() {
-  // Always complete signup on the public StudioDesk site, even when signup
-  // was initiated from a local development browser.
-  return `${STUDIODESK_PRODUCTION_URL}/email-confirmed`;
+  // Set NEXT_PUBLIC_SITE_URL to the canonical public app URL in Vercel.
+  // Falling back to the current origin also keeps preview deployments usable.
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || window.location.origin).replace(/\\/+$/, "");
+  return `${baseUrl}/email-confirmed`;
 }
 
 function getRateLimitSeconds(error: unknown): number | null {
@@ -44,6 +43,7 @@ export default function Login() {
   const [pendingConfirmation, setPendingConfirmation] = useState(false);
   const [confirmationEmail, setConfirmationEmail] = useState("");
   const [resendCooldown, setResendCooldown] = useState(0);
+  const [emailLimitOpen, setEmailLimitOpen] = useState(false);
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -88,7 +88,8 @@ export default function Login() {
         setConfirmationEmail(email.trim());
         setPendingConfirmation(true);
         setResendCooldown(retrySeconds);
-        setMessage("StudioDesk is protecting your inbox from repeated requests. You can request another confirmation email when the timer finishes.");
+        setMessage("We could not send the confirmation email just now. You can try again when the timer finishes.");
+        setEmailLimitOpen(true);
       } else {
         setMessage(error instanceof Error ? error.message : "Something went wrong. Please try again.");
       }
@@ -184,6 +185,7 @@ export default function Login() {
                 {busy ? "Sending…" : resendCooldown > 0 ? `Resend email in ${resendCooldown}s` : "Resend confirmation email"}
                 <ArrowRight size={16}/>
               </button>
+              <button className="auth-help-link" type="button" onClick={() => setEmailLimitOpen(true)}>Not receiving your email?</button>
               <div className="auth-switch">
                 <span>Using a different email?</span>
                 <button type="button" onClick={() => { setPendingConfirmation(false); setMode("signup"); setMessage(""); setResendCooldown(0); }}>
@@ -196,7 +198,7 @@ export default function Login() {
               <form onSubmit={submit} className="auth-premium-form">
                 {mode === "signup" && <label>Your name<div className="auth-input"><input required maxLength={120} autoComplete="name" value={name} onChange={e=>setName(e.target.value)} placeholder="Your name"/></div></label>}
                 <label>Email address<div className="auth-input"><Mail size={16}/><input type="email" required maxLength={254} autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@studio.com"/></div></label>
-                <label>Password<div className="auth-input"><LockKeyhole size={16}/><input type={showPassword?"text":"password"} minLength={6} required autoComplete={mode==="login"?"current-password":"new-password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/><button type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?"Hide password":"Show password"}>{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button></div></label>
+                <label>Password<div className="auth-input"><LockKeyhole size={16}/><input type={showPassword?"text":"password"} minLength={mode==="signup"?8:1} required autoComplete={mode==="login"?"current-password":"new-password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Enter your password"/><button type="button" onClick={()=>setShowPassword(v=>!v)} aria-label={showPassword?"Hide password":"Show password"}>{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button></div></label>
                 {mode==="login"&&<div className="auth-forgot"><button type="button" onClick={()=>void sendReset()} disabled={busy||resetSent}>{resetSent?"Reset email requested":"Forgot password?"}</button></div>}
                 <button className="auth-submit" disabled={busy}>{busy?"Please wait…":mode==="login"?"Sign in to your workspace":"Create workspace"}<ArrowRight size={16}/></button>
               </form>
@@ -212,6 +214,21 @@ export default function Login() {
         </div>
         <div className="auth-panel-footer">STUDIODESK <span>·</span> A CLEARER WAY TO CREATE</div>
       </section>
+      {emailLimitOpen && (
+        <div className="auth-dialog-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setEmailLimitOpen(false); }}>
+          <section className="auth-dialog" role="dialog" aria-modal="true" aria-labelledby="email-limit-title">
+            <button className="auth-dialog-close" type="button" onClick={() => setEmailLimitOpen(false)} aria-label="Close dialog">×</button>
+            <div className="auth-dialog-icon"><Mail size={19}/></div>
+            <div className="auth-kicker">A QUICK NOTE</div>
+            <h2 id="email-limit-title">Having trouble receiving your email?</h2>
+            <p>We have temporarily reached our email sending limit, so your confirmation email may not arrive just yet. We’re sorry for the inconvenience. You can continue with your Google account in the meantime. We’re working to restore email sign-ups as soon as possible.</p>
+            <button className="auth-submit" type="button" onClick={() => { setEmailLimitOpen(false); void signInWithGoogle(); }} disabled={busy}>
+              <Chrome size={16}/> Continue with Google <ArrowRight size={16}/>
+            </button>
+            <button className="auth-dialog-secondary" type="button" onClick={() => setEmailLimitOpen(false)}>I’ll try again later</button>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
