@@ -46,3 +46,4 @@ export default function Dashboard(){
    <Link className="sd-memory-feature" href="/memory"><div className="sd-memory-top"><span>04 / THE STUDIO MEMORY</span><BrainCircuit size={18}/></div><div className="sd-memory-glyph"><i/><i/><i/></div><div className="sd-memory-copy"><small>GOOD WORK REMEMBERS.</small><h3>Keep the thinking<br/>behind the making.</h3><p>Preferences, decisions and the little details that make every next project feel more considered.</p><b>Explore Studio Memory <ArrowUpRight size={15}/></b></div></Link>
   </div><footer className="sd-home-footer"><span>STUDIODESK</span><span>Made for the people behind the work.</span><span>KEEP GOOD WORK MOVING</span></footer>
  </div>
+}
