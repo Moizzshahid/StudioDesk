@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./premium.css";
+import "./refinement.css";
 
 export const metadata: Metadata = {
   title: "StudioDesk — Creative operations",
