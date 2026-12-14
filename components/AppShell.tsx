@@ -10,35 +10,63 @@ import CommandMenu from "@/components/CommandMenu";
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [ok, setOk] = useState(false);
+  const [authError, setAuthError] = useState("");
   const [email, setEmail] = useState("");
   const [workspaceName, setWorkspaceName] = useState("Your workspace");
 
   useEffect(() => {
     let alive = true;
-    supabase.auth.getUser().then(async ({ data }) => {
-      if (!alive) return;
-      if (data.user) {
+
+    const loadSession = async () => {
+      try {
+        const { data, error } = await supabase.auth.getUser();
+        if (error) throw error;
+        if (!alive) return;
+
+        if (!data.user) {
+          router.replace("/login");
+          return;
+        }
+
         setEmail(data.user.email || "Workspace member");
+        setAuthError("");
         setOk(true);
+
         try {
           const workspaceId = await getWorkspaceId();
-          const { data: workspace } = await supabase
+          const { data: workspace, error: workspaceError } = await supabase
             .from("workspaces")
             .select("name")
             .eq("id", workspaceId)
             .maybeSingle();
-          if (alive && workspace?.name) setWorkspaceName(workspace.name);
+
+          if (!workspaceError && alive && workspace?.name) {
+            setWorkspaceName(workspace.name);
+          }
         } catch {
-          // Keep the stable fallback label when workspace metadata is unavailable.
+          // Workspace metadata is optional; keep the stable fallback label.
         }
-      } else router.replace("/login");
-    });
+      } catch {
+        if (alive) {
+          setAuthError("We couldn't verify your session. Check your connection and try again.");
+        }
+      }
+    };
+
+    void loadSession();
 
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
-      if (!session) router.replace("/login");
-      else if (session.user?.email) setEmail(session.user.email);
+      if (!alive) return;
+      if (!session) {
+        setOk(false);
+        router.replace("/login");
+      } else {
+        setEmail(session.user.email || "Workspace member");
+        setAuthError("");
+        setOk(true);
+      }
     });
 
     return () => {
@@ -47,7 +75,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     };
   }, [router]);
 
-  if (!ok) return <div className="loading">Preparing your studio…</div>;
+  if (authError) {
+    return (
+      <div className="shell-error" role="alert">
+        <div className="shell-error-mark">S</div>
+        <span className="shell-error-kicker">STUDIODESK</span>
+        <h1>Your workspace is still here.</h1>
+        <p>{authError}</p>
+        <button className="button" onClick={() => window.location.reload()}>Try again</button>
+      </div>
+    );
+  }
+
+  if (!ok) return <div className="loading" role="status">Preparing your studio…</div>;
 
   const initials = email.split("@")[0].slice(0, 2).toUpperCase() || "SD";
 
@@ -56,7 +96,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <Sidebar />
       <main>
         <div className="workspace-topbar">
-          <div className="workspace-breadcrumb">WORKSPACE <span>/ {workspaceName}</span></div>
+          <div className="workspace-breadcrumb">YOUR STUDIO <span>/ {workspaceName}</span></div>
           <CommandMenu />
           <div className="topbar-profile">
             <span className="topbar-avatar">{initials}</span>
